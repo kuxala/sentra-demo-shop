@@ -1,0 +1,4 @@
+node_modules/
+.sentra/
+.env
+.env.*

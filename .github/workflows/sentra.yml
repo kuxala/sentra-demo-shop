@@ -1,0 +1,61 @@
+# Written by Sentra. Review this file, then commit it.
+# @sentra comments work only after this file is on your default branch.
+# When the AI is on, page text may be sent to Sentra's AI provider (see the README).
+
+name: Sentra
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+
+concurrency:
+  group: sentra-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sentra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@sentra'))
+    steps:
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Runs before checkout, so an untrusted comment reaches no repository code first.
+      - name: Gate the comment command
+        id: gate
+        if: github.event_name == 'issue_comment'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx --yes sentra-qa@0.1.0 gate
+      - name: Check out the pull request
+        if: github.event_name == 'pull_request' || steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'issue_comment' && steps.gate.outputs.head_sha || '' }}
+      - name: Set up Node 22 with the package cache
+        if: github.event_name == 'pull_request' || steps.gate.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        if: github.event_name == 'pull_request' || steps.gate.outputs.run == 'true'
+        run: |
+          npm ci
+      - name: Run Sentra
+        if: github.event_name == 'pull_request' || steps.gate.outputs.run == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx --yes sentra-qa@0.1.0 ci
