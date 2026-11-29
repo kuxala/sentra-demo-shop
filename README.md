@@ -98,3 +98,7 @@ SENTRA_RUNNER_PORT=6291 npx tsx apps/runner/src/cli.ts test apps/runner/test-fix
 ```
 
 The route map comes from crawling links, so every page a test opens must be linked from somewhere reachable (footer links cover `/checkout`; the featured strip covers `arc-lamp`, `oak-riser`, `pen-cup`).
+
+## Sentra Cloud PR demo
+
+This pull request exercises the existing coupon check without changing shop behavior.
