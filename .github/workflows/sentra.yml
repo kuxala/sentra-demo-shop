@@ -54,6 +54,11 @@ jobs:
         if: github.event_name == 'pull_request' || steps.gate.outputs.run == 'true'
         run: |
           npm ci
+      - name: Install replay and report encoders
+        if: github.event_name == 'pull_request' || steps.gate.outputs.run == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg webp
       - name: Run Sentra
         if: github.event_name == 'pull_request' || steps.gate.outputs.run == 'true'
         env:
