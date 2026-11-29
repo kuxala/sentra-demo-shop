@@ -102,3 +102,5 @@ The route map comes from crawling links, so every page a test opens must be link
 ## Sentra Cloud PR demo
 
 This pull request exercises the existing coupon check without changing shop behavior.
+
+Hosted checks run against the deployed Sentra Cloud service.
